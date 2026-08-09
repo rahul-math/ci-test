@@ -1,102 +1,239 @@
-name: CI Failure Test Suite
+name: CI Failure Analysis Demo
 
 on:
   push:
+    branches: ["main"]
+
   workflow_dispatch:
 
 jobs:
 
-  assertion-failure:
+  # ============================================================
+  # 1. GOOD TEST - PASS
+  # ============================================================
+
+  test-login-good:
+    name: test-login-good
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run successful login test
+        run: |
+          echo "Running test_login_good"
+          echo "Authenticating test user..."
+          echo "Expected status: 200"
+          echo "Received status: 200"
+          echo "PASS"
+          echo "Login test completed successfully."
+
+
+  # ============================================================
+  # 2. GOOD TEST - PASS
+  # ============================================================
+
+  test-profile-good:
+    name: test-profile-good
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run successful profile test
+        run: |
+          echo "Running test_profile_good"
+          echo "Fetching user profile..."
+          echo "Profile loaded successfully"
+          echo "PASS"
+
+
+  # ============================================================
+  # 3. ASSERTION FAILURE
+  # ============================================================
+
+  test-login:
     name: test-login
     runs-on: ubuntu-latest
 
     steps:
-      - name: Simulate Assertion Failure
+      - name: Login test
         run: |
           echo "Running test_login"
-          echo "FAIL tests/auth.test.js"
+          echo "Sending POST /api/login"
+          echo "Expected status: 200"
+          echo "Received status: 401"
           echo "AssertionError: Expected 200 but received 401"
-          echo "at tests/auth.test.js:42"
           exit 1
 
 
-  timeout-failure:
-    name: test-checkout
-    runs-on: ubuntu-latest
+  # ============================================================
+  # 4. NETWORK FAILURE
+  # ============================================================
 
-    steps:
-      - name: Simulate Timeout Failure
-        run: |
-          echo "Running test_checkout"
-          echo "TimeoutError: Request timed out after 30000ms"
-          echo "at tests/checkout.test.js:87"
-          exit 1
-
-
-  network-failure:
+  test-payment:
     name: test-payment
     runs-on: ubuntu-latest
 
     steps:
-      - name: Simulate Network Failure
+      - name: Payment service test
         run: |
           echo "Running test_payment"
-          echo "Error: connect ECONNREFUSED 127.0.0.1:5432"
-          echo "Connection refused"
-          echo "at database/client.js:42"
+          echo "Connecting to payment service..."
+          echo "ECONNREFUSED: Connection refused 127.0.0.1:8080"
+          echo "ConnectionError: Payment service unavailable"
           exit 1
 
 
-  runtime-failure:
+  # ============================================================
+  # 5. RUNTIME FAILURE
+  # ============================================================
+
+  test-profile:
     name: test-profile
     runs-on: ubuntu-latest
 
     steps:
-      - name: Simulate Runtime Failure
+      - name: Profile test
         run: |
           echo "Running test_profile"
+          echo "Loading user profile..."
           echo "TypeError: Cannot read properties of undefined"
-          echo "at tests/profile.test.js:33"
+          echo "at getUserProfile (profile.js:42:15)"
           exit 1
 
 
-  memory-failure:
+  # ============================================================
+  # 6. TIMEOUT FAILURE
+  # ============================================================
+
+  test-checkout:
+    name: test-checkout
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout test
+        run: |
+          echo "Running test_checkout"
+          echo "Waiting for checkout service..."
+          echo "TimeoutError: Request timed out after 30000ms"
+          echo "Operation timed out"
+          exit 1
+
+
+  # ============================================================
+  # 7. MEMORY FAILURE
+  # ============================================================
+
+  test-image-processing:
     name: test-image-processing
     runs-on: ubuntu-latest
 
     steps:
-      - name: Simulate Memory Failure
+      - name: Image processing test
         run: |
           echo "Running test_image_processing"
-          echo "FATAL ERROR: JavaScript heap out of memory"
-          echo "Process terminated due to memory limit"
+          echo "Loading large image dataset..."
+          echo "Allocating memory..."
+          echo "JavaScript heap out of memory"
+          echo "OutOfMemoryError: Process exceeded memory limit"
           exit 1
 
 
-  dependency-failure:
+  # ============================================================
+  # 8. DEPENDENCY FAILURE
+  # ============================================================
+
+  test-inventory:
     name: test-inventory
     runs-on: ubuntu-latest
 
     steps:
-      - name: Simulate Dependency Failure
+      - name: Inventory test
         run: |
           echo "Running test_inventory"
-          echo "Error: Cannot find module 'payment-service'"
-          echo "Module not found"
+          echo "Starting inventory service..."
+          echo "ModuleNotFoundError: No module named inventory_client"
+          echo "Dependency failure: required package not found"
           exit 1
 
 
-  ambiguous-failure:
+  # ============================================================
+  # 9. AMBIGUOUS FAILURE → GEMINI
+  # ============================================================
+
+  test-external-service:
     name: test-external-service
     runs-on: ubuntu-latest
 
     steps:
-      - name: Simulate Ambiguous Failure
+      - name: External service test
         run: |
           echo "Running test_external_service"
-          echo "Starting external service communication..."
+          echo "Starting external service integration test..."
           echo "The worker unexpectedly terminated while processing the request."
           echo "The required service did not respond."
           echo "The operation could not be completed."
           echo "Please investigate the service dependency."
+          echo "No additional diagnostic information is available."
           exit 1
+
+
+  # ============================================================
+  # 10. FLAKY TEST
+  # ============================================================
+
+  test-flaky:
+    name: test-flaky
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Simulate flaky test
+        shell: bash
+        run: |
+          echo "Running test_flaky"
+
+          # Alternates between PASS and TIMEOUT
+          if [ $((GITHUB_RUN_NUMBER % 2)) -eq 0 ]; then
+            echo "External service responded successfully"
+            echo "Expected status: 200"
+            echo "Received status: 200"
+            echo "PASS"
+          else
+            echo "External service did not respond"
+            echo "TimeoutError: Request timed out after 30000ms"
+            echo "The operation timed out"
+            exit 1
+          fi
+
+
+  # ============================================================
+  # 11. ANOTHER GOOD TEST
+  # ============================================================
+
+  test-search-good:
+    name: test-search-good
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Search test
+        run: |
+          echo "Running test_search_good"
+          echo "Searching products..."
+          echo "Found 25 products"
+          echo "Expected: 25"
+          echo "Received: 25"
+          echo "PASS"
+
+
+  # ============================================================
+  # 12. ANOTHER GOOD TEST
+  # ============================================================
+
+  test-notification-good:
+    name: test-notification-good
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Notification test
+        run: |
+          echo "Running test_notification_good"
+          echo "Sending notification..."
+          echo "Notification delivered successfully"
+          echo "PASS"
