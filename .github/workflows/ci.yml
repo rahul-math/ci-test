@@ -1,24 +1,331 @@
-name: CI Test Suite
+name: CI Failure Analysis Demo
+
 on:
   push:
-    branches: [ main ]
-  workflow_dispatch: # Allows manual trigger from GitHub UI
+    branches:
+      - main
+
+  workflow_dispatch:
+
 jobs:
-  run-tests:
+
+  # ============================================================
+  # 1. SUCCESSFUL LOGIN TEST
+  # ============================================================
+
+  test-login-success:
+    name: test-login-success
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-      - name: Install dependencies
+      - name: Run login test
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-      - name: Run Pytest Suite
+          echo "======================================"
+          echo "Running test_login_success"
+          echo "======================================"
+
+          echo "Starting authentication service..."
+          echo "Sending POST /api/login"
+
+          echo "Expected status: 200"
+          echo "Received status: 200"
+
+          echo "User authenticated successfully"
+          echo "PASS"
+
+  # ============================================================
+  # 2. SUCCESSFUL PROFILE TEST
+  # ============================================================
+
+  test-profile-success:
+    name: test-profile-success
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run profile test
         run: |
-          # Run pytest. We ignore the exit code so the workflow completes,
-          # or let it fail normally to record workflow failures (recommended).
-          pytest test_demo.py
+          echo "======================================"
+          echo "Running test_profile_success"
+          echo "======================================"
+
+          echo "Fetching user profile..."
+          echo "GET /api/profile"
+
+          echo "Expected status: 200"
+          echo "Received status: 200"
+
+          echo "Profile loaded successfully"
+          echo "PASS"
+
+  # ============================================================
+  # 3. ASSERTION FAILURE
+  # ============================================================
+
+  test-login:
+    name: test-login
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run login test
+        run: |
+          echo "======================================"
+          echo "Running test_login"
+          echo "======================================"
+
+          echo "Starting authentication service..."
+          echo "Sending POST /api/login"
+
+          echo "Expected status: 200"
+          echo "Received status: 401"
+
+          echo "AssertionError: Expected 200 but received 401"
+          echo "AssertionError: User should be authenticated"
+
+          echo "FAIL"
+          exit 1
+
+  # ============================================================
+  # 4. NETWORK FAILURE
+  # ============================================================
+
+  test-payment:
+    name: test-payment
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run payment test
+        run: |
+          echo "======================================"
+          echo "Running test_payment"
+          echo "======================================"
+
+          echo "Connecting to payment service..."
+          echo "POST http://localhost:8080/api/payment"
+
+          echo "Attempt 1..."
+          echo "Attempt 2..."
+          echo "Attempt 3..."
+
+          echo "ECONNREFUSED: Connection refused 127.0.0.1:8080"
+          echo "ConnectionError: Payment service unavailable"
+
+          echo "FAIL"
+          exit 1
+
+  # ============================================================
+  # 5. RUNTIME FAILURE
+  # ============================================================
+
+  test-profile:
+    name: test-profile
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run profile test
+        run: |
+          echo "======================================"
+          echo "Running test_profile"
+          echo "======================================"
+
+          echo "Fetching user data..."
+          echo "GET /api/profile"
+
+          echo "Processing response..."
+
+          echo "TypeError: Cannot read properties of undefined"
+          echo "at getUserProfile (profile.js:42:15)"
+          echo "at processProfile (profile.js:65:10)"
+          echo "at async runTest (test.js:18:5)"
+
+          echo "FAIL"
+          exit 1
+
+  # ============================================================
+  # 6. TIMEOUT FAILURE
+  # ============================================================
+
+  test-checkout:
+    name: test-checkout
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run checkout test
+        run: |
+          echo "======================================"
+          echo "Running test_checkout"
+          echo "======================================"
+
+          echo "Creating checkout session..."
+          echo "Waiting for checkout service..."
+
+          echo "Request started at 12:01:00"
+          echo "Waiting..."
+          echo "Waiting..."
+          echo "Waiting..."
+
+          echo "TimeoutError: Request timed out after 30000ms"
+          echo "Operation timed out"
+          echo "Deadline exceeded"
+
+          echo "FAIL"
+          exit 1
+
+  # ============================================================
+  # 7. MEMORY FAILURE
+  # ============================================================
+
+  test-image-processing:
+    name: test-image-processing
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run image processing test
+        run: |
+          echo "======================================"
+          echo "Running test_image_processing"
+          echo "======================================"
+
+          echo "Loading image dataset..."
+          echo "Image count: 50000"
+          echo "Allocating memory..."
+          echo "Processing image batch..."
+
+          echo "Memory usage: 3900 MB"
+          echo "Memory usage: 3980 MB"
+          echo "Memory usage: 4090 MB"
+
+          echo "JavaScript heap out of memory"
+          echo "OutOfMemoryError: Process exceeded memory limit"
+          echo "Memory limit exceeded"
+
+          echo "FAIL"
+          exit 1
+
+  # ============================================================
+  # 8. DEPENDENCY FAILURE
+  # ============================================================
+
+  test-inventory:
+    name: test-inventory
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run inventory test
+        run: |
+          echo "======================================"
+          echo "Running test_inventory"
+          echo "======================================"
+
+          echo "Loading inventory application..."
+          echo "Importing inventory_client..."
+
+          echo "ModuleNotFoundError: No module named inventory_client"
+          echo "Dependency failure: required package not found"
+          echo "Package installation failed"
+
+          echo "FAIL"
+          exit 1
+
+  # ============================================================
+  # 9. AMBIGUOUS FAILURE
+  # This one should ideally trigger Gemini.
+  # ============================================================
+
+  test-external-service:
+    name: test-external-service
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run external service test
+        run: |
+          echo "======================================"
+          echo "Running test_external_service"
+          echo "======================================"
+
+          echo "Preparing integration test..."
+          echo "Initializing worker..."
+          echo "Submitting request..."
+
+          echo "The worker unexpectedly terminated."
+          echo "The operation could not be completed."
+          echo "The required service did not respond correctly."
+          echo "Unexpected execution state detected."
+
+          echo "No additional diagnostic information is available."
+
+          echo "FAIL"
+          exit 1
+
+  # ============================================================
+  # 10. FLAKY TEST
+  #
+  # Odd GitHub run number  -> FAILURE
+  # Even GitHub run number -> SUCCESS
+  #
+  # Run workflow multiple times to demonstrate flakiness.
+  # ============================================================
+
+  test-flaky:
+    name: test-flaky
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run flaky test
+        shell: bash
+        run: |
+
+          echo "======================================"
+          echo "Running test_flaky"
+          echo "GitHub Run Number: $GITHUB_RUN_NUMBER"
+          echo "======================================"
+
+          if [ $((GITHUB_RUN_NUMBER % 2)) -eq 0 ]; then
+
+            echo "Connecting to external service..."
+            echo "Connection successful"
+
+            echo "Expected status: 200"
+            echo "Received status: 200"
+
+            echo "External service responded successfully"
+            echo "PASS"
+
+          else
+
+            echo "Connecting to external service..."
+            echo "Attempt 1..."
+            echo "Attempt 2..."
+
+            echo "TimeoutError: Request timed out after 30000ms"
+            echo "The external service did not respond"
+            echo "Operation timed out"
+
+            echo "FAIL"
+
+            exit 1
+
+          fi
+
+  # ============================================================
+  # 11. ANOTHER SUCCESSFUL TEST
+  # ============================================================
+
+  test-search-success:
+    name: test-search-success
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run search test
+        run: |
+          echo "======================================"
+          echo "Running test_search_success"
+          echo "======================================"
+
+          echo "Searching products..."
+          echo "GET /api/products?q=laptop"
+
+          echo "Received 25 results"
+          echo "Expected results: >= 1"
+
+          echo "Search completed successfully"
+          echo "PASS"
