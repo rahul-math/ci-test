@@ -1,210 +1,24 @@
-name: CI Failure Analysis Demo
-
+name: CI Test Suite
 on:
   push:
-    branches: ["main"]
-
-  workflow_dispatch:
-
+    branches: [ main ]
+  workflow_dispatch: # Allows manual trigger from GitHub UI
 jobs:
-
-  # ============================================================
-  # GOOD TESTS
-  # ============================================================
-
-  test-login-good:
-    name: test-login-good
+  run-tests:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Successful login test
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
         run: |
-          echo "Running test_login_good"
-          echo "Authenticating test user..."
-          echo "Expected status: 200"
-          echo "Received status: 200"
-          echo "PASS"
-
-
-  test-profile-good:
-    name: test-profile-good
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Successful profile test
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run Pytest Suite
         run: |
-          echo "Running test_profile_good"
-          echo "Fetching profile..."
-          echo "Profile loaded successfully"
-          echo "PASS"
-
-
-  test-search-good:
-    name: test-search-good
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Successful search test
-        run: |
-          echo "Running test_search_good"
-          echo "Searching products..."
-          echo "Found 25 products"
-          echo "PASS"
-
-
-  # ============================================================
-  # ASSERTION
-  # ============================================================
-
-  test-login:
-    name: test-login
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Login test
-        run: |
-          echo "Running test_login"
-          echo "Sending POST /api/login"
-          echo "Expected status: 200"
-          echo "Received status: 401"
-          echo "AssertionError: Expected 200 but received 401"
-          exit 1
-
-
-  # ============================================================
-  # NETWORK
-  # ============================================================
-
-  test-payment:
-    name: test-payment
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Payment service test
-        run: |
-          echo "Running test_payment"
-          echo "Connecting to payment service..."
-          echo "ECONNREFUSED: Connection refused 127.0.0.1:8080"
-          echo "ConnectionError: Payment service unavailable"
-          exit 1
-
-
-  # ============================================================
-  # RUNTIME
-  # ============================================================
-
-  test-profile:
-    name: test-profile
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Profile test
-        run: |
-          echo "Running test_profile"
-          echo "Loading user profile..."
-          echo "TypeError: Cannot read properties of undefined"
-          echo "at getUserProfile (profile.js:42:15)"
-          exit 1
-
-
-  # ============================================================
-  # TIMEOUT
-  # ============================================================
-
-  test-checkout:
-    name: test-checkout
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout test
-        run: |
-          echo "Running test_checkout"
-          echo "Waiting for checkout service..."
-          echo "TimeoutError: Request timed out after 30000ms"
-          echo "Operation timed out"
-          exit 1
-
-
-  # ============================================================
-  # MEMORY
-  # ============================================================
-
-  test-image-processing:
-    name: test-image-processing
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Image processing test
-        run: |
-          echo "Running test_image_processing"
-          echo "Loading large image dataset..."
-          echo "Allocating memory..."
-          echo "JavaScript heap out of memory"
-          echo "OutOfMemoryError: Process exceeded memory limit"
-          exit 1
-
-
-  # ============================================================
-  # DEPENDENCY
-  # ============================================================
-
-  test-inventory:
-    name: test-inventory
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Inventory test
-        run: |
-          echo "Running test_inventory"
-          echo "Starting inventory service..."
-          echo "ModuleNotFoundError: No module named inventory_client"
-          echo "Dependency failure: required package not found"
-          exit 1
-
-
-  # ============================================================
-  # AMBIGUOUS → GEMINI
-  # ============================================================
-
-  test-external-service:
-    name: test-external-service
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: External service test
-        run: |
-          echo "Running test_external_service"
-          echo "Starting external service integration test..."
-          echo "The worker unexpectedly terminated while processing the request."
-          echo "The required service did not respond."
-          echo "The operation could not be completed."
-          echo "Please investigate the service dependency."
-          echo "No additional diagnostic information is available."
-          exit 1
-
-
-  # ============================================================
-  # FLAKY TEST
-  # ============================================================
-
-  test-flaky:
-    name: test-flaky
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Simulate flaky test
-        shell: bash
-        run: |
-          echo "Running test_flaky"
-
-          if [ $((GITHUB_RUN_NUMBER % 2)) -eq 0 ]; then
-            echo "External service responded successfully"
-            echo "Expected status: 200"
-            echo "Received status: 200"
-            echo "PASS"
-          else
-            echo "External service did not respond"
-            echo "TimeoutError: Request timed out after 30000ms"
-            echo "The operation timed out"
-            exit 1
-          fi
+          # Run pytest. We ignore the exit code so the workflow completes,
+          # or let it fail normally to record workflow failures (recommended).
+          pytest test_demo.py
