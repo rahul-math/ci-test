@@ -9,7 +9,7 @@ on:
 jobs:
 
   # ============================================================
-  # 1. GOOD TEST - PASS
+  # GOOD TESTS
   # ============================================================
 
   test-login-good:
@@ -17,35 +17,43 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Run successful login test
+      - name: Successful login test
         run: |
           echo "Running test_login_good"
           echo "Authenticating test user..."
           echo "Expected status: 200"
           echo "Received status: 200"
           echo "PASS"
-          echo "Login test completed successfully."
 
-
-  # ============================================================
-  # 2. GOOD TEST - PASS
-  # ============================================================
 
   test-profile-good:
     name: test-profile-good
     runs-on: ubuntu-latest
 
     steps:
-      - name: Run successful profile test
+      - name: Successful profile test
         run: |
           echo "Running test_profile_good"
-          echo "Fetching user profile..."
+          echo "Fetching profile..."
           echo "Profile loaded successfully"
           echo "PASS"
 
 
+  test-search-good:
+    name: test-search-good
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Successful search test
+        run: |
+          echo "Running test_search_good"
+          echo "Searching products..."
+          echo "Found 25 products"
+          echo "PASS"
+
+
   # ============================================================
-  # 3. ASSERTION FAILURE
+  # ASSERTION
   # ============================================================
 
   test-login:
@@ -64,7 +72,7 @@ jobs:
 
 
   # ============================================================
-  # 4. NETWORK FAILURE
+  # NETWORK
   # ============================================================
 
   test-payment:
@@ -82,7 +90,7 @@ jobs:
 
 
   # ============================================================
-  # 5. RUNTIME FAILURE
+  # RUNTIME
   # ============================================================
 
   test-profile:
@@ -100,7 +108,7 @@ jobs:
 
 
   # ============================================================
-  # 6. TIMEOUT FAILURE
+  # TIMEOUT
   # ============================================================
 
   test-checkout:
@@ -118,7 +126,7 @@ jobs:
 
 
   # ============================================================
-  # 7. MEMORY FAILURE
+  # MEMORY
   # ============================================================
 
   test-image-processing:
@@ -137,7 +145,7 @@ jobs:
 
 
   # ============================================================
-  # 8. DEPENDENCY FAILURE
+  # DEPENDENCY
   # ============================================================
 
   test-inventory:
@@ -155,7 +163,7 @@ jobs:
 
 
   # ============================================================
-  # 9. AMBIGUOUS FAILURE → GEMINI
+  # AMBIGUOUS → GEMINI
   # ============================================================
 
   test-external-service:
@@ -176,7 +184,7 @@ jobs:
 
 
   # ============================================================
-  # 10. FLAKY TEST
+  # FLAKY TEST
   # ============================================================
 
   test-flaky:
@@ -189,7 +197,6 @@ jobs:
         run: |
           echo "Running test_flaky"
 
-          # Alternates between PASS and TIMEOUT
           if [ $((GITHUB_RUN_NUMBER % 2)) -eq 0 ]; then
             echo "External service responded successfully"
             echo "Expected status: 200"
@@ -201,39 +208,3 @@ jobs:
             echo "The operation timed out"
             exit 1
           fi
-
-
-  # ============================================================
-  # 11. ANOTHER GOOD TEST
-  # ============================================================
-
-  test-search-good:
-    name: test-search-good
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Search test
-        run: |
-          echo "Running test_search_good"
-          echo "Searching products..."
-          echo "Found 25 products"
-          echo "Expected: 25"
-          echo "Received: 25"
-          echo "PASS"
-
-
-  # ============================================================
-  # 12. ANOTHER GOOD TEST
-  # ============================================================
-
-  test-notification-good:
-    name: test-notification-good
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Notification test
-        run: |
-          echo "Running test_notification_good"
-          echo "Sending notification..."
-          echo "Notification delivered successfully"
-          echo "PASS"
